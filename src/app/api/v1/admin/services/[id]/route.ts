@@ -1,0 +1,45 @@
+import { NextRequest } from "next/server";
+import { apiError, apiSuccess } from "@/lib/api/response";
+import { verifyCsrfOrigin } from "@/lib/api/security";
+import { getRequestAuth, requirePermission } from "@/lib/auth/session";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { serviceUpdateSchema } from "@/lib/validation/domain";
+import { ApiHttpError } from "@/lib/api/errors";
+import { writeAuditLog } from "@/server/services/audit.service";
+
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    verifyCsrfOrigin(request);
+    const { id } = await context.params;
+    const { user, supabase } = await getRequestAuth(request);
+    const authed = requirePermission(user, PERMISSIONS.SERVICES_MANAGE);
+
+    const parsed = serviceUpdateSchema.parse(await request.json());
+    const { data, error } = await supabase
+      .from("services")
+      .update({ ...parsed, updated_by: authed.id })
+      .eq("id", id)
+      .select("id, slug, name_bn, official_fee_bdt, fee_is_verified, is_placeholder, updated_at")
+      .single();
+
+    if (error || !data) {
+      throw new ApiHttpError(400, "UPDATE_FAILED", "সেবার তথ্য হালনাগাদ করা যায়নি।", "Failed.");
+    }
+
+    await writeAuditLog({
+      actorId: authed.id,
+      actorRoleCode: authed.role,
+      action: "SERVICE_UPDATED",
+      entityType: "services",
+      entityId: id,
+      newData: data,
+    });
+
+    return apiSuccess(data);
+  } catch (err) {
+    return apiError(err);
+  }
+}

@@ -1,0 +1,13 @@
+# Work History
+
+Log of tasks, decisions, and changes for the `union` workspace.
+
+## 2026-12-24
+
+- Initialized `history.md` to track project work.
+- Completed Phase 1 architecture blueprint (approved): 26-table normalized schema, RBAC matrix, `/api/v1` REST architecture, Bangla-first villager UX plan, security & privacy controls, and 6-phase roadmap.
+- Completed Phase 2 foundation: Next.js 15 App Router + TypeScript + Tailwind CSS v4 config, 8 Supabase PostgreSQL migrations + idempotent seed data with RLS and storage policies, dual-mode Auth (SSR cookies + Bearer JWT for future Android app), DB-backed RBAC guards, Bangla-first i18n dictionary, auth pages (`/login`, `/register`, `/forgot-password`), protected `/citizen` and `/admin` gates, `/api/v1/health`, `/api/v1/auth/me`, `/api/v1/auth/device-token`, and `docs/supabase-setup.md`.
+- Completed Phases 3–5 implementation: Public Bangla-first website (`/`, `/notices`, `/notices/[id]`, `/availability`, `/services`, `/services/[slug]`, `/wards`, `/wards/[wardNumber]`, `/projects`, `/projects/[id]`, `/contacts`, `/privacy`), complaint intake & privacy-safe tracking (`/complaints`, `/complaints/track`), Citizen Dashboard (`/citizen/*`), RBAC-filtered Admin Dashboard (`/admin/*`), full `/api/v1/*` REST API with magic-byte upload validation, Upstash-ready rate limiting, audit logging, and documentation (`api-v1.md`, `auth-flows.md`, `data-retention-policy.md`, `deployment-vercel.md`).
+- Verified Phase 6 build: `npm install`, `npm run typecheck`, `npm run lint`, and `npm run build` all exited with code 0 (fixed authenticated layout prerender by adding `export const dynamic = "force-dynamic"` and `getOptionalServerUser()`).
+- Completed local setup automation: generated `.env.local` with real `TRACKING_HASH_SECRET` (Supabase keys left empty pending user project), created combined `supabase/setup-all.sql` (migrations `0001`–`0008` + `seed.sql`), initialized Git on branch `main` (confirmed `.env.local` ignored), ran `npm audit --omit=dev` (reported 2 major-version advisories in `next/postcss` and `zod`), smoke-tested live routes + security headers (`200` on public/API routes, `307` on `/admin` & `/citizen`), and upgraded unconfigured `getRequestAuth()` to return typed `503 SERVICE_UNCONFIGURED`.
+- Connected live Supabase project (`dqmeanfgfptduspaqaau.supabase.co`), verified all 4 env vars set in `.env.local`, discovered strict default role grants (`42501 permission denied`) on newer `sb_publishable_*` projects, and added migration `202612250009_grants_for_supabase_roles.sql` (also bundled into `supabase/setup-all.sql`).
