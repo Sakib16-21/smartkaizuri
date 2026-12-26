@@ -1,4 +1,7 @@
+import fs from "fs";
+import path from "path";
 import Link from "next/link";
+import { HeroSlideshow } from "@/components/home/hero-slideshow";
 import {
   FileText,
   MessageSquareWarning,
@@ -46,9 +49,27 @@ function getServiceIcon(slug: string) {
   return Award;
 }
 
+function getHeroSlides(): { src: string; alt: string }[] {
+  const dir = path.join(process.cwd(), "public", "images", "hero");
+  try {
+    const files = fs
+      .readdirSync(dir)
+      .filter((name) => /^[a-zA-Z0-9._-]+\.(jpe?g|png|webp|avif)$/i.test(name))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+    return files.map((file, idx) => ({
+      src: `/images/hero/${encodeURIComponent(file)}`,
+      alt: `কৈজুরী ইউনিয়ন পরিষদ ছবি ${idx + 1}`,
+    }));
+  } catch {
+    return [];
+  }
+}
+
 export default async function HomePage() {
   const locale = await getServerLocale();
   const dict = getDict(locale);
+  const heroSlides = getHeroSlides();
 
   const [noticesRes, availRes, servicesRes, wardsRes, projectsRes, contactsRes] =
     await Promise.all([
@@ -67,12 +88,30 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* 1. Hero Section — Simple, Warm, Large Touch Buttons */}
-      <section className="border-b border-[#dce5e1] bg-gradient-to-b from-[#006a4e] to-[#00523c] text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
+      {/* 1. Hero Section — Dignified Bangladesh Red-Green Civic Theme */}
+      <section className="relative overflow-hidden border-b border-[#dce5e1] bg-gradient-to-br from-[#006a4e] via-[#005a42] to-[#003f2e] text-white">
+        {/* Subtle Bangladesh rising-sun red motif on the right (pure CSS, zero extra load) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-[#f42a41]/20 blur-3xl sm:h-[520px] sm:w-[520px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-6 top-1/2 hidden h-56 w-56 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-[#da291c]/85 shadow-2xl md:flex lg:right-20 lg:h-64 lg:w-64"
+        >
+          <div className="h-44 w-44 rounded-full border border-white/15 lg:h-52 lg:w-52" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:py-16">
           <div className="max-w-3xl">
-            <span className="inline-block rounded-full bg-white/15 px-3.5 py-1 text-sm font-medium text-[#e6f5ef]">
-              {dict.brand.fullName}, {dict.brand.location}
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 px-3.5 py-1 text-sm font-medium text-[#eef7f3]">
+              <span
+                aria-hidden="true"
+                className="h-2.5 w-2.5 rounded-full bg-[#f42a41] ring-2 ring-white/40"
+              />
+              <span>
+                {dict.brand.fullName}, {dict.brand.location}
+              </span>
             </span>
             <h1 className="mt-4 text-3xl font-bold leading-snug sm:text-5xl">
               {dict.brand.name} – {dict.brand.subtitle}
@@ -95,14 +134,14 @@ export default async function HomePage() {
               </Link>
               <Link
                 href="/complaints"
-                className="flex min-h-14 items-center justify-center gap-2.5 rounded-xl border-2 border-white/80 bg-[#004633] px-5 py-3.5 text-base font-bold text-white transition-colors hover:bg-[#003a2a]"
+                className="flex min-h-14 items-center justify-center gap-2.5 rounded-xl bg-[#c8102e] px-5 py-3.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#a50d26]"
               >
                 <MessageSquareWarning className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>অভিযোগ জানান</span>
               </Link>
               <Link
                 href="/complaints/track"
-                className="flex min-h-14 items-center justify-center gap-2.5 rounded-xl border-2 border-white/60 bg-white/10 px-5 py-3.5 text-base font-bold text-white transition-colors hover:bg-white/20"
+                className="flex min-h-14 items-center justify-center gap-2.5 rounded-xl border-2 border-white/70 bg-white/10 px-5 py-3.5 text-base font-bold text-white transition-colors hover:bg-white/20"
               >
                 <SearchCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>অবস্থা দেখুন</span>
@@ -110,7 +149,16 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
+
+        {/* Bottom red-green ribbon */}
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full bg-gradient-to-r from-[#006a4e] via-[#c8102e] to-[#006a4e]"
+        />
       </section>
+
+      {/* 1b. Standalone Banner Slideshow (exact 16:7 ratio, zero text overlay) */}
+      <HeroSlideshow slides={heroSlides} />
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-10">
         {anyFallback && <PlaceholderBanner />}

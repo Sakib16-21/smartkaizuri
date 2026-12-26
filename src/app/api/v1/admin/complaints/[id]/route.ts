@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { ApiHttpError } from "@/lib/api/errors";
-import { verifyCsrfOrigin } from "@/lib/api/security";
-import { getRequestAuth, requireAuth } from "@/lib/auth/session";
+import { assertUuid, getAuditMeta, verifyCsrfOrigin } from "@/lib/api/security";
+import { checkStaffMfaIfRequired, getRequestAuth, requireAuth } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { complaintAdminUpdateSchema } from "@/lib/validation/domain";
 import { writeAuditLog } from "@/server/services/audit.service";
@@ -13,9 +13,11 @@ export async function PATCH(
 ) {
   try {
     verifyCsrfOrigin(request);
-    const { id } = await context.params;
+    const meta = getAuditMeta(request);
+    const id = assertUuid((await context.params).id, "অভিযোগ আইডি");
     const { user, supabase } = await getRequestAuth(request);
     const authed = requireAuth(user);
+    await checkStaffMfaIfRequired(supabase, authed.role);
 
     const canUpdateAny =
       authed.role === "SUPER_ADMIN" ||
@@ -45,12 +47,15 @@ export async function PATCH(
     const patch: Record<string, unknown> = {};
     if (parsed.status) patch.status = parsed.status;
     if (parsed.priority && canUpdateAny) patch.priority = parsed.priority;
-    if (parsed.assigned_to !== undefined && authed.permissions.includes(PERMISSIONS.COMPLAINTS_ASSIGN)) {
+    if (
+      parsed.assigned_to !== undefined &&
+      (authed.role === "SUPER_ADMIN" || authed.permissions.includes(PERMISSIONS.COMPLAINTS_ASSIGN))
+    ) {
       patch.assigned_to = parsed.assigned_to;
     }
     if (
       parsed.assigned_ward_id !== undefined &&
-      authed.permissions.includes(PERMISSIONS.COMPLAINTS_ASSIGN)
+      (authed.role === "SUPER_ADMIN" || authed.permissions.includes(PERMISSIONS.COMPLAINTS_ASSIGN))
     ) {
       patch.assigned_ward_id = parsed.assigned_ward_id;
     }
@@ -91,6 +96,7 @@ export async function PATCH(
       entityId: id,
       oldData: { status: existing.status },
       newData: updated,
+      ...meta,
     });
 
     return apiSuccess(updated);

@@ -1,7 +1,12 @@
 import { NextRequest } from "next/server";
 import { apiError, apiSuccess, parsePagination } from "@/lib/api/response";
 import { ApiHttpError } from "@/lib/api/errors";
-import { enforceRateLimit, getClientIp, verifyCsrfOrigin } from "@/lib/api/security";
+import {
+  enforceRateLimit,
+  getAuditMeta,
+  verifyCsrfOrigin,
+  verifyTurnstileIfConfigured,
+} from "@/lib/api/security";
 import { getRequestAuth, requireAuth } from "@/lib/auth/session";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
@@ -50,8 +55,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     verifyCsrfOrigin(request);
-    const ip = getClientIp(request);
-    await enforceRateLimit(`complaint_create:${ip}`, 5, 900);
+    const meta = getAuditMeta(request);
+    const ipKey = meta.ipAddress ?? "unknown";
+    await enforceRateLimit(`complaint_create:${ipKey}`, 5, 900, { lockSeconds: 900 });
 
     if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
       throw new ApiHttpError(
@@ -70,35 +76,57 @@ export async function POST(request: NextRequest) {
         "Invalid JSON payload."
       );
     });
+
+    await verifyTurnstileIfConfigured(
+      typeof rawBody?.turnstile_token === "string" ? rawBody.turnstile_token : null,
+      ipKey
+    );
+
     const parsed = complaintCreateSchema.parse(rawBody);
 
     // Optional logged-in citizen identity (never trusted from request body).
     const { user } = await getRequestAuth(request);
 
-    const trackingNumber = generateTrackingNumber("KJ");
     const phoneLast4 = extractLast4Digits(parsed.complainant_phone);
-    const verificationHash = hashVerificationSecret(trackingNumber, phoneLast4);
-
     const admin = createAdminSupabaseClient();
-    const { data, error } = await admin
-      .from("complaints")
-      .insert({
-        tracking_number: trackingNumber,
-        verification_hash: verificationHash,
-        citizen_id: user?.id ?? null,
-        complainant_name: parsed.complainant_name,
-        complainant_phone: parsed.complainant_phone,
-        title: parsed.title,
-        category: parsed.category,
-        description: parsed.description,
-        ward_id: parsed.ward_id,
-        location_description: parsed.location_description,
-        status: "SUBMITTED",
-      })
-      .select("id, tracking_number, status, created_at")
-      .single();
 
-    if (error || !data) {
+    let data: { id: string; tracking_number: string; status: string; created_at: string } | null = null;
+    let trackingNumber = "";
+    let lastError: { code?: string } | null = null;
+
+    // Retry up to 3 times on rare tracking_number unique collision (23505).
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      trackingNumber = generateTrackingNumber("KJ");
+      const verificationHash = hashVerificationSecret(trackingNumber, phoneLast4);
+
+      const inserted = await admin
+        .from("complaints")
+        .insert({
+          tracking_number: trackingNumber,
+          verification_hash: verificationHash,
+          citizen_id: user?.id ?? null,
+          complainant_name: parsed.complainant_name,
+          complainant_phone: parsed.complainant_phone,
+          title: parsed.title,
+          category: parsed.category,
+          description: parsed.description,
+          ward_id: parsed.ward_id,
+          location_description: parsed.location_description,
+          status: "SUBMITTED",
+        })
+        .select("id, tracking_number, status, created_at")
+        .single();
+
+      if (!inserted.error && inserted.data) {
+        data = inserted.data;
+        break;
+      }
+      lastError = inserted.error;
+      if (inserted.error?.code !== "23505") break;
+    }
+
+    if (!data) {
+      console.error("[complaint_create]", lastError);
       throw new ApiHttpError(
         500,
         "COMPLAINT_CREATE_FAILED",
@@ -123,8 +151,9 @@ export async function POST(request: NextRequest) {
       entityType: "complaints",
       entityId: data.id,
       newData: { tracking_number: trackingNumber, category: parsed.category, ward_id: parsed.ward_id },
-      ipAddress: ip !== "unknown" ? ip : null,
-      userAgent: request.headers.get("user-agent"),
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      requestId: meta.requestId,
     });
 
     return apiSuccess(

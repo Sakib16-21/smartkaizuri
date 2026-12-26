@@ -13,7 +13,7 @@
   --color-muted: #52635d;
 
   /* Bengali-first accessible typography */
-  --font-sans: var(--font-hind-siliguri), var(--font-noto-sans-bengali), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-noto-sans-bengali), system-ui, -apple-system, sans-serif;
 }
 
 :root {
@@ -28,7 +28,7 @@ html {
 body {
   background-color: #f8faf9;
   color: #14211d;
-  font-family: var(--font-hind-siliguri), var(--font-noto-sans-bengali), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-noto-sans-bengali), system-ui, -apple-system, sans-serif;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }

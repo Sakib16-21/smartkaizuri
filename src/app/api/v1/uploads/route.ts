@@ -1,24 +1,49 @@
 import { NextRequest } from "next/server";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { ApiHttpError } from "@/lib/api/errors";
-import { enforceRateLimit, getClientIp, verifyCsrfOrigin } from "@/lib/api/security";
+import {
+  enforceRateLimit,
+  getAuditMeta,
+  verifyCsrfOrigin,
+} from "@/lib/api/security";
 import { getRequestAuth, requireAuth } from "@/lib/auth/session";
-import { PERMISSIONS } from "@/lib/auth/permissions";
+import { isStaffRole, PERMISSIONS } from "@/lib/auth/permissions";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { validateFileUpload, type UploadBucket } from "@/lib/utils/file-check";
+import {
+  BUCKET_RULES,
+  validateFileUpload,
+  type UploadBucket,
+} from "@/lib/utils/file-check";
+import { writeAuditLog } from "@/server/services/audit.service";
 
 const PUBLIC_BUCKETS = new Set<UploadBucket>(["public-notices", "public-media"]);
 
 export async function POST(request: NextRequest) {
   try {
     verifyCsrfOrigin(request);
-    await enforceRateLimit(`upload:${getClientIp(request)}`, 10, 600);
+    const meta = getAuditMeta(request);
+    await enforceRateLimit(`upload_ip:${meta.ipAddress ?? "unknown"}`, 10, 600);
 
     const { user } = await getRequestAuth(request);
     const authed = requireAuth(user);
 
+    // Daily per-user upload quota prevents storage exhaustion / orphan spam.
+    const dailyQuota = isStaffRole(authed.role) ? 100 : 20;
+    await enforceRateLimit(`upload_daily:${authed.id}`, dailyQuota, 86400, {
+      lockedMessageBn: "আজকের ফাইল আপলোড সীমা পূর্ণ হয়েছে। আগামীকাল আবার চেষ্টা করুন।",
+    });
+
     const formData = await request.formData();
-    const bucket = String(formData.get("bucket") ?? "") as UploadBucket;
+    const bucketRaw = String(formData.get("bucket") ?? "");
+    if (!(bucketRaw in BUCKET_RULES)) {
+      throw new ApiHttpError(
+        400,
+        "UPLOAD_INVALID",
+        "অবৈধ ফাইল বিভাগ।",
+        "Invalid upload bucket."
+      );
+    }
+    const bucket = bucketRaw as UploadBucket;
     const file = formData.get("file");
 
     if (!file || !(file instanceof File)) {
@@ -70,6 +95,18 @@ export async function POST(request: NextRequest) {
         "Storage upload failed."
       );
     }
+
+    await writeAuditLog({
+      actorId: authed.id,
+      actorRoleCode: authed.role,
+      action: "FILE_UPLOADED",
+      entityType: "storage",
+      entityId: storagePath,
+      newData: { bucket, mime_type: file.type, file_size_bytes: buffer.byteLength },
+      ipAddress: meta.ipAddress,
+      userAgent: meta.userAgent,
+      requestId: meta.requestId,
+    });
 
     return apiSuccess(
       {

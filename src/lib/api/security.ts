@@ -1,21 +1,52 @@
 import { NextRequest } from "next/server";
+import { z } from "zod";
 import { ApiHttpError } from "./errors";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+
+const uuidSchema = z.string().uuid();
+
+export function assertUuid(value: string, labelBn = "আইডি"): string {
+  const res = uuidSchema.safeParse(value);
+  if (!res.success) {
+    throw new ApiHttpError(
+      400,
+      "INVALID_ID",
+      `সঠিক ${labelBn} প্রদান করা হয়নি।`,
+      "Invalid UUID parameter."
+    );
+  }
+  return res.data;
+}
+
+export function getClientIp(request: NextRequest): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
+  return request.headers.get("x-real-ip") || "unknown";
+}
+
+export function getAuditMeta(request: NextRequest) {
+  const ip = getClientIp(request);
+  return {
+    ipAddress: ip !== "unknown" ? ip : null,
+    userAgent: request.headers.get("user-agent")?.slice(0, 300) ?? null,
+    requestId: `req_${crypto.randomUUID().slice(0, 12)}`,
+  };
+}
 
 /**
- * Simple Origin check for state-changing requests authenticated via cookies.
- * Bearer-token mobile clients do not carry ambient browser cookies, so they skip CSRF checks.
+ * Strict OWASP CSRF Origin/Referer verification for cookie-authenticated mutations.
+ * - Bearer-token mobile clients carry no ambient cookies -> exempt.
+ * - Requests with zero cookies cannot perform ambient cookie CSRF -> exempt.
+ * - Requests carrying cookies MUST send a matching Origin (or Referer origin).
  */
 export function verifyCsrfOrigin(request: NextRequest): void {
   const authHeader = request.headers.get("authorization");
   if (authHeader?.startsWith("Bearer ")) return;
 
-  const origin = request.headers.get("origin");
-  if (!origin) return;
+  if (request.cookies.size === 0) return;
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-  const requestOrigin = request.nextUrl.origin;
-
-  const allowedOrigins = new Set<string>([requestOrigin]);
+  const allowedOrigins = new Set<string>([request.nextUrl.origin]);
   if (appUrl) {
     try {
       allowedOrigins.add(new URL(appUrl).origin);
@@ -24,12 +55,24 @@ export function verifyCsrfOrigin(request: NextRequest): void {
     }
   }
 
-  if (!allowedOrigins.has(origin)) {
+  let candidateOrigin = request.headers.get("origin");
+  if (!candidateOrigin) {
+    const referer = request.headers.get("referer");
+    if (referer) {
+      try {
+        candidateOrigin = new URL(referer).origin;
+      } catch {
+        candidateOrigin = null;
+      }
+    }
+  }
+
+  if (!candidateOrigin || !allowedOrigins.has(candidateOrigin)) {
     throw new ApiHttpError(
       403,
       "CSRF_ORIGIN_DENIED",
       "নিরাপত্তার কারণে অনুরোধটি গ্রহণ করা হয়নি।",
-      "Request origin is not allowed."
+      "Request origin missing or not allowed."
     );
   }
 }
@@ -37,24 +80,46 @@ export function verifyCsrfOrigin(request: NextRequest): void {
 interface Bucket {
   count: number;
   resetAt: number;
+  lockedUntil?: number;
 }
 
 const memoryBuckets = new Map<string, Bucket>();
 
 /**
- * Rate limiter with optional Upstash Redis REST backend for Vercel production.
- * Falls back to in-memory buckets during local development.
+ * Multi-tier distributed rate limiter & lockout guard:
+ *  1) Upstash Redis REST (fastest, when configured)
+ *  2) Atomic PostgreSQL RPC `public.check_rate_limit` (survives Vercel cold starts!)
+ *  3) In-memory fallback (local unconfigured dev only)
  */
 export async function enforceRateLimit(
   key: string,
   limit: number,
-  windowSeconds: number
+  windowSeconds: number,
+  options?: { lockSeconds?: number; lockedMessageBn?: string }
 ): Promise<void> {
+  const lockSeconds = options?.lockSeconds ?? 0;
+  const lockedMsg =
+    options?.lockedMessageBn ??
+    "অল্প সময়ে বেশিবার চেষ্টা করা হয়েছে। নিরাপত্তার কারণে কিছুক্ষণ পর আবার চেষ্টা করুন।";
+
   const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
   const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 
   if (redisUrl && redisToken) {
     try {
+      const lockKey = `rl_lock:${key}`;
+      const hitKey = `rl:${key}`;
+      const checkLock = await fetch(`${redisUrl}/get/${encodeURIComponent(lockKey)}`, {
+        headers: { Authorization: `Bearer ${redisToken}` },
+        cache: "no-store",
+      });
+      if (checkLock.ok) {
+        const lockJson = (await checkLock.json()) as { result?: string | null };
+        if (lockJson.result) {
+          throw new ApiHttpError(429, "RATE_LIMITED", lockedMsg, "Too many requests (locked).");
+        }
+      }
+
       const pipelineRes = await fetch(`${redisUrl}/pipeline`, {
         method: "POST",
         headers: {
@@ -62,53 +127,124 @@ export async function enforceRateLimit(
           "Content-Type": "application/json",
         },
         body: JSON.stringify([
-          ["INCR", `rl:${key}`],
-          ["EXPIRE", `rl:${key}`, String(windowSeconds), "NX"],
+          ["INCR", hitKey],
+          ["EXPIRE", hitKey, String(windowSeconds), "NX"],
         ]),
         cache: "no-store",
       });
       if (pipelineRes.ok) {
         const result = (await pipelineRes.json()) as { result?: number }[];
         const count = Number(result?.[0]?.result ?? 0);
+        if (count >= limit && lockSeconds > 0) {
+          await fetch(`${redisUrl}/set/${encodeURIComponent(lockKey)}/1/EX/${lockSeconds}`, {
+            headers: { Authorization: `Bearer ${redisToken}` },
+            cache: "no-store",
+          });
+        }
         if (count > limit) {
-          throw new ApiHttpError(
-            429,
-            "RATE_LIMITED",
-            "অল্প সময়ে বেশিবার চেষ্টা করা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
-            "Too many requests. Please try again later."
-          );
+          throw new ApiHttpError(429, "RATE_LIMITED", lockedMsg, "Too many requests.");
         }
         return;
       }
     } catch (err) {
       if (err instanceof ApiHttpError) throw err;
-      // Fail open to in-memory fallback if Redis is temporarily unreachable.
     }
   }
 
+  // Tier 2: Persistent PostgreSQL atomic counter (Vercel-safe without Redis!)
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    try {
+      const admin = createAdminSupabaseClient();
+      const { data, error } = await admin.rpc("check_rate_limit", {
+        p_key: key,
+        p_limit: limit,
+        p_window_seconds: windowSeconds,
+        p_lock_seconds: lockSeconds,
+      });
+      if (!error && Array.isArray(data) && data[0]) {
+        if (!data[0].allowed) {
+          throw new ApiHttpError(429, "RATE_LIMITED", lockedMsg, "Too many requests.");
+        }
+        return;
+      }
+    } catch (err) {
+      if (err instanceof ApiHttpError) throw err;
+      // Fall through to memory bucket if RPC migration 0010 hasn't been run yet.
+    }
+  }
+
+  // Tier 3: In-memory fallback (local dev only)
   const now = Date.now();
   const windowMs = windowSeconds * 1000;
   const existing = memoryBuckets.get(key);
+
+  if (existing?.lockedUntil && existing.lockedUntil > now) {
+    throw new ApiHttpError(429, "RATE_LIMITED", lockedMsg, "Too many requests (locked).");
+  }
 
   if (!existing || existing.resetAt <= now) {
     memoryBuckets.set(key, { count: 1, resetAt: now + windowMs });
     return;
   }
 
-  if (existing.count >= limit) {
+  existing.count += 1;
+  if (existing.count >= limit && lockSeconds > 0) {
+    existing.lockedUntil = now + lockSeconds * 1000;
+  }
+
+  if (existing.count > limit) {
+    throw new ApiHttpError(429, "RATE_LIMITED", lockedMsg, "Too many requests.");
+  }
+}
+
+/**
+ * Optional Cloudflare Turnstile bot verification for public complaint forms.
+ * Active whenever TURNSTILE_SECRET_KEY is configured in environment variables.
+ */
+export async function verifyTurnstileIfConfigured(
+  token: string | undefined | null,
+  ip: string
+): Promise<void> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return;
+
+  if (!token || token.length < 10) {
     throw new ApiHttpError(
-      429,
-      "RATE_LIMITED",
-      "অল্প সময়ে বেশিবার চেষ্টা করা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
-      "Too many requests. Please try again later."
+      400,
+      "CAPTCHA_REQUIRED",
+      "নিরাপত্তা যাচাই সম্পন্ন করে আবার চেষ্টা করুন।",
+      "CAPTCHA token required."
     );
   }
 
-  existing.count += 1;
-}
+  const form = new URLSearchParams();
+  form.set("secret", secret);
+  form.set("response", token);
+  if (ip && ip !== "unknown") form.set("remoteip", ip);
 
-export function getClientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return request.headers.get("x-real-ip") || "unknown";
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: form.toString(),
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new ApiHttpError(
+      502,
+      "CAPTCHA_VERIFY_FAILED",
+      "নিরাপত্তা যাচাই করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      "CAPTCHA verification service unavailable."
+    );
+  }
+
+  const json = (await res.json()) as { success?: boolean };
+  if (!json.success) {
+    throw new ApiHttpError(
+      403,
+      "CAPTCHA_INVALID",
+      "নিরাপত্তা যাচাই ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      "Invalid CAPTCHA token."
+    );
+  }
 }

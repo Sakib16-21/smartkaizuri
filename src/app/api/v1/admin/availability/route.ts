@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { ApiHttpError } from "@/lib/api/errors";
-import { verifyCsrfOrigin } from "@/lib/api/security";
-import { getRequestAuth, requireAuth } from "@/lib/auth/session";
+import { getAuditMeta, verifyCsrfOrigin } from "@/lib/api/security";
+import { checkStaffMfaIfRequired, getRequestAuth, requireAuth } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { availabilityUpdateSchema } from "@/lib/validation/domain";
 import { writeAuditLog } from "@/server/services/audit.service";
@@ -10,8 +10,10 @@ import { writeAuditLog } from "@/server/services/audit.service";
 export async function PATCH(request: NextRequest) {
   try {
     verifyCsrfOrigin(request);
+    const meta = getAuditMeta(request);
     const { user, supabase } = await getRequestAuth(request);
     const authed = requireAuth(user);
+    await checkStaffMfaIfRequired(supabase, authed.role);
 
     const canAny =
       authed.role === "SUPER_ADMIN" ||
@@ -23,7 +25,6 @@ export async function PATCH(request: NextRequest) {
 
     const parsed = availabilityUpdateSchema.parse(await request.json());
 
-    // RLS also enforces ownership check when actor only has availability.update_own.
     const { data, error } = await supabase
       .from("availability")
       .update({
@@ -52,6 +53,7 @@ export async function PATCH(request: NextRequest) {
       entityType: "availability",
       entityId: data.id,
       newData: data,
+      ...meta,
     });
 
     return apiSuccess(data);

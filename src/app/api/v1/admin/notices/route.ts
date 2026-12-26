@@ -1,8 +1,13 @@
 import { NextRequest } from "next/server";
 import { apiError, apiSuccess, parsePagination } from "@/lib/api/response";
 import { ApiHttpError } from "@/lib/api/errors";
-import { verifyCsrfOrigin } from "@/lib/api/security";
-import { getRequestAuth, requireAuth, requirePermission } from "@/lib/auth/session";
+import { getAuditMeta, verifyCsrfOrigin } from "@/lib/api/security";
+import {
+  checkStaffMfaIfRequired,
+  getRequestAuth,
+  requireAuth,
+  requirePermission,
+} from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { noticeCreateSchema } from "@/lib/validation/domain";
 import { writeAuditLog } from "@/server/services/audit.service";
@@ -10,7 +15,8 @@ import { writeAuditLog } from "@/server/services/audit.service";
 export async function GET(request: NextRequest) {
   try {
     const { user, supabase } = await getRequestAuth(request);
-    requirePermission(user, PERMISSIONS.NOTICES_READ_ALL);
+    const authed = requirePermission(user, PERMISSIONS.NOTICES_READ_ALL);
+    await checkStaffMfaIfRequired(supabase, authed.role);
     const { page, limit, from, to } = parsePagination(request.nextUrl.searchParams);
 
     const { data, count, error } = await supabase
@@ -37,8 +43,10 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     verifyCsrfOrigin(request);
+    const meta = getAuditMeta(request);
     const { user, supabase } = await getRequestAuth(request);
     const authed = requireAuth(user);
+    await checkStaffMfaIfRequired(supabase, authed.role);
 
     const canCreate =
       authed.role === "SUPER_ADMIN" ||
@@ -53,7 +61,6 @@ export async function POST(request: NextRequest) {
       authed.role === "SUPER_ADMIN" ||
       authed.permissions.includes(PERMISSIONS.NOTICES_PUBLISH);
 
-    // Enforce approval workflow server-side if actor lacks notices.publish.
     const finalStatus =
       parsed.status === "PUBLISHED" && !canPublish ? "PENDING_APPROVAL" : parsed.status;
 
@@ -81,6 +88,7 @@ export async function POST(request: NextRequest) {
       entityType: "notices",
       entityId: data.id,
       newData: data,
+      ...meta,
     });
 
     return apiSuccess(data, { status: 201 });

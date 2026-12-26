@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { apiError, apiSuccess } from "@/lib/api/response";
-import { verifyCsrfOrigin } from "@/lib/api/security";
-import { getRequestAuth, requirePermission } from "@/lib/auth/session";
+import { assertUuid, getAuditMeta, verifyCsrfOrigin } from "@/lib/api/security";
+import { checkStaffMfaIfRequired, getRequestAuth, requirePermission } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { serviceUpdateSchema } from "@/lib/validation/domain";
 import { ApiHttpError } from "@/lib/api/errors";
@@ -13,9 +13,11 @@ export async function PATCH(
 ) {
   try {
     verifyCsrfOrigin(request);
-    const { id } = await context.params;
+    const meta = getAuditMeta(request);
+    const id = assertUuid((await context.params).id, "সেবা আইডি");
     const { user, supabase } = await getRequestAuth(request);
     const authed = requirePermission(user, PERMISSIONS.SERVICES_MANAGE);
+    await checkStaffMfaIfRequired(supabase, authed.role);
 
     const parsed = serviceUpdateSchema.parse(await request.json());
     const { data, error } = await supabase
@@ -36,6 +38,7 @@ export async function PATCH(
       entityType: "services",
       entityId: id,
       newData: data,
+      ...meta,
     });
 
     return apiSuccess(data);

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { ApiHttpError } from "@/lib/api/errors";
+import { assertUuid } from "@/lib/api/security";
 import { getRequestAuth, requireAuth } from "@/lib/auth/session";
 
 export async function GET(
@@ -8,7 +9,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await context.params;
+    const id = assertUuid((await context.params).id, "আবেদন আইডি");
     const { user, supabase } = await getRequestAuth(request);
     requireAuth(user);
 

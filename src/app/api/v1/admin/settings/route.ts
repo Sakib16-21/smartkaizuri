@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { apiError, apiSuccess } from "@/lib/api/response";
-import { verifyCsrfOrigin } from "@/lib/api/security";
-import { getRequestAuth, requirePermission } from "@/lib/auth/session";
+import { getAuditMeta, verifyCsrfOrigin } from "@/lib/api/security";
+import { checkStaffMfaIfRequired, getRequestAuth, requirePermission } from "@/lib/auth/session";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { settingUpdateSchema } from "@/lib/validation/domain";
 import { ApiHttpError } from "@/lib/api/errors";
@@ -10,7 +10,8 @@ import { writeAuditLog } from "@/server/services/audit.service";
 export async function GET(request: NextRequest) {
   try {
     const { user, supabase } = await getRequestAuth(request);
-    requirePermission(user, PERMISSIONS.SETTINGS_MANAGE);
+    const authed = requirePermission(user, PERMISSIONS.SETTINGS_MANAGE);
+    await checkStaffMfaIfRequired(supabase, authed.role);
 
     const { data, error } = await supabase
       .from("system_settings")
@@ -29,8 +30,10 @@ export async function GET(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   try {
     verifyCsrfOrigin(request);
+    const meta = getAuditMeta(request);
     const { user, supabase } = await getRequestAuth(request);
     const authed = requirePermission(user, PERMISSIONS.SETTINGS_MANAGE);
+    await checkStaffMfaIfRequired(supabase, authed.role);
 
     const parsed = settingUpdateSchema.parse(await request.json());
     const { data, error } = await supabase
@@ -58,6 +61,7 @@ export async function PATCH(request: NextRequest) {
       entityType: "system_settings",
       entityId: parsed.key,
       newData: data,
+      ...meta,
     });
 
     return apiSuccess(data);

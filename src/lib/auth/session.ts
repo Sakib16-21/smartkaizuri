@@ -131,6 +131,29 @@ export async function getOptionalServerUser(): Promise<AuthUserContext | null> {
   }
 }
 
+export async function checkStaffMfaIfRequired(
+  supabase: SupabaseClient,
+  role: RoleCode
+): Promise<void> {
+  if (
+    process.env.REQUIRE_STAFF_MFA !== "true" ||
+    role === "CITIZEN"
+  ) {
+    return;
+  }
+
+  const { data, error } =
+    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (error || data?.currentLevel !== "aal2") {
+    throw new ApiHttpError(
+      403,
+      "MFA_REQUIRED",
+      "এই প্রশাসনিক কাজটি করতে অনুগ্রহ করে টু-ফ্যাক্টর যাচাইকরণ (2FA/MFA) সম্পন্ন করুন।",
+      "Multi-factor authentication (AAL2) is required for staff actions."
+    );
+  }
+}
+
 export function requireAuth(user: AuthUserContext | null): AuthUserContext {
   if (!user) {
     throw new ApiHttpError(

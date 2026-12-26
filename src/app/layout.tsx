@@ -1,14 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Hind_Siliguri, Noto_Sans_Bengali } from "next/font/google";
+import { headers } from "next/headers";
+import { Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 import { bn } from "@/lib/i18n/bn";
 
-const hindSiliguri = Hind_Siliguri({
-  subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-hind-siliguri",
-  display: "swap",
-});
+export const dynamic = "force-dynamic";
 
 const notoSansBengali = Noto_Sans_Bengali({
   subsets: ["bengali", "latin"],
@@ -29,16 +25,15 @@ export const viewport: Viewport = {
   themeColor: "#006a4e",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Forces dynamic rendering so Next.js stamps every response with the fresh CSP nonce.
+  await headers();
   return (
-    <html
-      lang="bn"
-      className={`${hindSiliguri.variable} ${notoSansBengali.variable}`}
-    >
+    <html lang="bn" className={notoSansBengali.variable}>
       <body className="min-h-screen bg-[#f8faf9] text-[#14211d] antialiased">
         {children}
       </body>

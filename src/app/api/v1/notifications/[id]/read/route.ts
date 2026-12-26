@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { apiError, apiSuccess } from "@/lib/api/response";
 import { ApiHttpError } from "@/lib/api/errors";
-import { verifyCsrfOrigin } from "@/lib/api/security";
+import { assertUuid, verifyCsrfOrigin } from "@/lib/api/security";
 import { getRequestAuth, requireAuth } from "@/lib/auth/session";
 
 export async function PATCH(
@@ -10,7 +10,7 @@ export async function PATCH(
 ) {
   try {
     verifyCsrfOrigin(request);
-    const { id } = await context.params;
+    const id = assertUuid((await context.params).id, "নোটিফিকেশন আইডি");
     const { user, supabase } = await getRequestAuth(request);
     const authed = requireAuth(user);
 
