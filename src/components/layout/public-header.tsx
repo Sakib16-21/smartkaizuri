@@ -7,7 +7,6 @@ import { Menu, X, ShieldCheck, LogIn } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getDict } from "@/lib/i18n";
 import type { Locale } from "@/types/api";
-import { LangSwitch } from "@/components/shared/lang-switch";
 
 export function PublicHeader({ locale = "bn" }: { locale?: Locale }) {
   const [open, setOpen] = useState(false);
@@ -68,7 +67,6 @@ export function PublicHeader({ locale = "bn" }: { locale?: Locale }) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <LangSwitch currentLocale={locale} />
           <Link
             href="/login"
             className="hidden min-h-10 items-center gap-1.5 rounded-lg bg-[#006a4e] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#00523c] sm:inline-flex"

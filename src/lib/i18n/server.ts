@@ -1,8 +1,9 @@
-import { cookies } from "next/headers";
-import { normalizeLocale } from "@/lib/i18n";
 import type { Locale } from "@/types/api";
 
+/**
+ * Smart Kaijuri is strictly Bangla-only by project requirement.
+ * Any stale `sk_locale=en` cookie in old browsers is intentionally ignored.
+ */
 export async function getServerLocale(): Promise<Locale> {
-  const store = await cookies();
-  return normalizeLocale(store.get("sk_locale")?.value);
+  return "bn";
 }

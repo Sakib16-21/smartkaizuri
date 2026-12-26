@@ -34,10 +34,17 @@ export async function middleware(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", cspHeader);
 
+  const responseHeaderSet = (res: NextResponse) => {
+    res.headers.set("Content-Security-Policy", cspHeader);
+    if (request.cookies.has("sk_locale")) {
+      res.cookies.delete("sk_locale");
+    }
+  };
+
   let response = NextResponse.next({
     request: { headers: requestHeaders },
   });
-  response.headers.set("Content-Security-Policy", cspHeader);
+  responseHeaderSet(response);
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -58,7 +65,7 @@ export async function middleware(request: NextRequest) {
         response = NextResponse.next({
           request: { headers: requestHeaders },
         });
-        response.headers.set("Content-Security-Policy", cspHeader);
+        responseHeaderSet(response);
         cookiesToSet.forEach(({ name, value, options }) =>
           response.cookies.set(name, value, options)
         );

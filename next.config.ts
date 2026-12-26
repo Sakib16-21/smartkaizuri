@@ -18,6 +18,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  outputFileTracingIncludes: {
+    "/": ["./public/images/hero/*"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
