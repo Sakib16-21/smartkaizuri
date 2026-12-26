@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   title: `${bn.brand.name} – ${bn.brand.subtitle}`,
   description: `${bn.brand.fullName}, ${bn.brand.location} — ${bn.brand.tagline}`,
   applicationName: bn.brand.name,
+  other: {
+    google: "notranslate",
+  },
 };
 
 export const viewport: Viewport = {
@@ -33,7 +36,11 @@ export default async function RootLayout({
   // Forces dynamic rendering so Next.js stamps every response with the fresh CSP nonce.
   await headers();
   return (
-    <html lang="bn" className={notoSansBengali.variable}>
+    <html
+      lang="bn"
+      translate="no"
+      className={`${notoSansBengali.variable} notranslate`}
+    >
       <body className="min-h-screen bg-[#f8faf9] text-[#14211d] antialiased">
         {children}
       </body>
