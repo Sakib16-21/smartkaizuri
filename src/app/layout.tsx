@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 import { bn } from "@/lib/i18n/bn";
@@ -35,11 +35,13 @@ export default async function RootLayout({
 }>) {
   // Forces dynamic rendering so Next.js stamps every response with the fresh CSP nonce.
   await headers();
+  const cookieStore = await cookies();
+  const isDark = cookieStore.get("sk_theme")?.value === "dark";
   return (
     <html
       lang="bn"
       translate="no"
-      className={`${notoSansBengali.variable} notranslate`}
+      className={`${notoSansBengali.variable} notranslate${isDark ? " dark" : ""}`}
     >
       <body className="min-h-screen bg-[#f8faf9] text-[#14211d] antialiased">
         {children}
