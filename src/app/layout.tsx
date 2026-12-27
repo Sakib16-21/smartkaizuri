@@ -1,15 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
-import { Noto_Sans_Bengali } from "next/font/google";
+import { Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
 import { bn } from "@/lib/i18n/bn";
 
 export const dynamic = "force-dynamic";
 
-const notoSansBengali = Noto_Sans_Bengali({
+const hindSiliguri = Hind_Siliguri({
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-noto-sans-bengali",
+  variable: "--font-hind-siliguri",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -25,7 +32,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#006a4e",
+  themeColor: "#0d4d41",
 };
 
 export default async function RootLayout({
@@ -41,9 +48,9 @@ export default async function RootLayout({
     <html
       lang="bn"
       translate="no"
-      className={`${notoSansBengali.variable} notranslate${isDark ? " dark" : ""}`}
+      className={`${hindSiliguri.variable} ${inter.variable} notranslate${isDark ? " dark" : ""}`}
     >
-      <body className="min-h-screen bg-[#f8faf9] text-[#14211d] antialiased">
+      <body className="min-h-screen bg-[#f5faf8] text-[#0f2421] antialiased">
         {children}
       </body>
     </html>

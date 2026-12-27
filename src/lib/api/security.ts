@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import crypto from "crypto";
 import { z } from "zod";
 import { ApiHttpError } from "./errors";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -24,20 +25,70 @@ export function getClientIp(request: NextRequest): string {
   return request.headers.get("x-real-ip") || "unknown";
 }
 
+export function hashIpAddress(ip: string): string | null {
+  if (!ip || ip === "unknown") return null;
+  const secret =
+    process.env.TRACKING_HASH_SECRET && process.env.TRACKING_HASH_SECRET.length >= 16
+      ? process.env.TRACKING_HASH_SECRET
+      : "dev-only-ip-hash-secret";
+  return crypto.createHmac("sha256", secret).update(ip).digest("hex").slice(0, 32);
+}
+
+function cleanHeader(value: string | null, maxLen = 120): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, maxLen) : null;
+}
+
 export function getAuditMeta(request: NextRequest) {
   const ip = getClientIp(request);
   return {
     ipAddress: ip !== "unknown" ? ip : null,
-    userAgent: request.headers.get("user-agent")?.slice(0, 300) ?? null,
+    ipHash: hashIpAddress(ip),
+    userAgent: cleanHeader(request.headers.get("user-agent"), 300),
+    country: cleanHeader(request.headers.get("x-vercel-ip-country"), 16),
+    region: cleanHeader(request.headers.get("x-vercel-ip-country-region"), 64),
+    city: cleanHeader(request.headers.get("x-vercel-ip-city"), 120),
+    referer: cleanHeader(request.headers.get("referer"), 300),
     requestId: `req_${crypto.randomUUID().slice(0, 12)}`,
   };
 }
 
 /**
+ * Checks whether the requester's IP is currently banned in `public.blocked_ips`.
+ * Gracefully skips if migration 0012 has not been applied yet.
+ */
+export async function assertIpNotBlocked(ip: string | null): Promise<void> {
+  if (!ip) return;
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return;
+  }
+
+  try {
+    const admin = createAdminSupabaseClient();
+    const { data, error } = await admin
+      .from("blocked_ips")
+      .select("ip_address, expires_at")
+      .eq("ip_address", ip)
+      .maybeSingle();
+
+    if (error || !data) return;
+
+    if (!data.expires_at || new Date(data.expires_at).getTime() > Date.now()) {
+      throw new ApiHttpError(
+        403,
+        "IP_BLOCKED",
+        "অপব্যবহারের কারণে আপনার সংযোগ থেকে এই ফর্ম জমা দেওয়া সাময়িকভাবে বন্ধ রাখা হয়েছে।",
+        "Your IP address is blocked from submitting requests."
+      );
+    }
+  } catch (err) {
+    if (err instanceof ApiHttpError) throw err;
+  }
+}
+
+/**
  * Strict OWASP CSRF Origin/Referer verification for cookie-authenticated mutations.
- * - Bearer-token mobile clients carry no ambient cookies -> exempt.
- * - Requests with zero cookies cannot perform ambient cookie CSRF -> exempt.
- * - Requests carrying cookies MUST send a matching Origin (or Referer origin).
  */
 export function verifyCsrfOrigin(request: NextRequest): void {
   const authHeader = request.headers.get("authorization");
@@ -151,7 +202,6 @@ export async function enforceRateLimit(
     }
   }
 
-  // Tier 2: Persistent PostgreSQL atomic counter (Vercel-safe without Redis!)
   if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     try {
       const admin = createAdminSupabaseClient();
@@ -169,11 +219,9 @@ export async function enforceRateLimit(
       }
     } catch (err) {
       if (err instanceof ApiHttpError) throw err;
-      // Fall through to memory bucket if RPC migration 0010 hasn't been run yet.
     }
   }
 
-  // Tier 3: In-memory fallback (local dev only)
   const now = Date.now();
   const windowMs = windowSeconds * 1000;
   const existing = memoryBuckets.get(key);
@@ -197,10 +245,6 @@ export async function enforceRateLimit(
   }
 }
 
-/**
- * Optional Cloudflare Turnstile bot verification for public complaint forms.
- * Active whenever TURNSTILE_SECRET_KEY is configured in environment variables.
- */
 export async function verifyTurnstileIfConfigured(
   token: string | undefined | null,
   ip: string

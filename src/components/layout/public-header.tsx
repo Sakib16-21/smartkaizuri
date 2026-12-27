@@ -27,17 +27,17 @@ export function PublicHeader({ locale = "bn" }: { locale?: Locale }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#dce5e1] bg-white/95 backdrop-blur">
-      {/* Subtle Bangladesh-inspired top ribbon */}
-      <div className="h-1 w-full bg-gradient-to-r from-[#006a4e] via-[#006a4e] to-[#c8102e]" />
+      {/* Subtle teal-emerald-red civic ribbon */}
+      <div className="h-1 w-full bg-gradient-to-r from-[#0d4d41] via-[#16a36e] to-[#0284c7]" />
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#006a4e] text-white shadow-xs">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0d4d41] text-white shadow-xs">
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           </div>
           <div className="leading-tight">
-            <p className="text-lg font-bold text-[#14211d]">{dict.brand.name}</p>
-            <p className="text-xs text-[#52635d]">
+            <p className="text-lg font-bold text-[#0f2421]">{dict.brand.name}</p>
+            <p className="text-xs text-[#516a65]">
               {dict.brand.fullName}, {dict.brand.location}
             </p>
           </div>

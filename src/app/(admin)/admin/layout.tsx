@@ -14,6 +14,7 @@ import {
   ShieldAlert,
   Settings,
   ShieldCheck,
+  Lightbulb,
 } from "lucide-react";
 import { getOptionalServerUser } from "@/lib/auth/session";
 import { isStaffRole, PERMISSIONS } from "@/lib/auth/permissions";
@@ -90,6 +91,12 @@ export default async function AdminLayout({
       label: "জরুরি যোগাযোগ",
       icon: PhoneCall,
       show: can(PERMISSIONS.CONTACTS_MANAGE),
+    },
+    {
+      href: "/admin/suggestions",
+      label: "নাগরিক পরামর্শ",
+      icon: Lightbulb,
+      show: ["SUPER_ADMIN", "CHAIRMAN", "SECRETARY"].includes(user.role),
     },
     {
       href: "/admin/users",

@@ -1,19 +1,23 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Smart Kaijuri Civic Deep Green Palette */
-  --color-primary: #006a4e;
-  --color-primary-hover: #00523c;
+  /* Smart Kaijuri Palette (inspired by Smart Union deep pine-teal + emerald + mint) */
+  --color-primary: #16a36e;
+  --color-primary-deep: #0d4d41;
+  --color-primary-dark: #0f2d2c;
+  --color-primary-hover: #10865a;
+  --color-primary-soft: #e7f7f0;
   --color-primary-foreground: #ffffff;
+  --color-accent-sky: #0284c7;
   --color-accent-red: #c8102e;
-  --color-surface: #f8faf9;
+  --color-surface: #f5faf8;
   --color-card: #ffffff;
-  --color-border: #dce5e1;
-  --color-text: #14211d;
-  --color-muted: #52635d;
+  --color-border: #dceae4;
+  --color-text: #0f2421;
+  --color-muted: #516a65;
 
-  /* Bengali-first accessible typography */
-  --font-sans: var(--font-noto-sans-bengali), system-ui, -apple-system, sans-serif;
+  /* Hind Siliguri for Bengali + Inter for English/Latin digits */
+  --font-sans: var(--font-hind-siliguri), var(--font-inter), system-ui, -apple-system, sans-serif;
 }
 
 :root {
@@ -26,49 +30,87 @@ html {
 }
 
 body {
-  background-color: #f8faf9;
-  color: #14211d;
-  font-family: var(--font-noto-sans-bengali), system-ui, -apple-system, sans-serif;
+  background-color: #f5faf8;
+  color: #0f2421;
+  font-family: var(--font-hind-siliguri), var(--font-inter), system-ui, -apple-system, sans-serif;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Harmonized palette mappings for consistent Smart Union color feel across all existing pages */
+.bg-\[\#f8faf9\] {
+  background-color: #f5faf8;
+}
+.bg-\[\#eef4f1\],
+.bg-\[\#f1f6f4\],
+.bg-\[\#eef6f2\] {
+  background-color: #eef9f4;
+}
+.bg-\[\#e3f5ec\] {
+  background-color: #e7f7f0;
+}
+.border-\[\#dce5e1\],
+.border-\[\#c5d4ce\] {
+  border-color: #dceae4;
+}
+.text-\[\#14211d\],
+.text-\[\#1f302b\],
+.text-\[\#2c3c36\],
+.text-\[\#31443d\] {
+  color: #0f2421;
+}
+.text-\[\#52635d\] {
+  color: #516a65;
+}
+.text-\[\#006a4e\],
+.text-\[\#00523c\] {
+  color: #0f6e4c;
+}
+.bg-\[\#006a4e\] {
+  background-color: #16a36e;
+}
+.hover\:bg-\[\#00523c\]:hover {
+  background-color: #10865a;
+}
+
 /* ==========================================================================
-   Night Mode (html.dark) — CSP-safe cookie-backed theme overrides
-   Keeps hero red-green gradient and slideshow photos crisp and untouched.
+   Night Mode (html.dark) — Deep Pine-Teal Slate Palette (CSP-safe cookie SSR)
    ========================================================================== */
 html.dark {
   color-scheme: dark;
 }
 
 html.dark body {
-  background-color: #0b1713;
-  color: #e8f2ee;
+  background-color: #091917;
+  color: #e6f4ef;
 }
 
 html.dark header.sticky {
-  background-color: rgba(14, 30, 24, 0.96) !important;
-  border-color: #213d33 !important;
+  background-color: rgba(11, 29, 27, 0.96) !important;
+  border-color: #1d403a !important;
 }
 
 html.dark .bg-white,
 html.dark .bg-white\/95 {
-  background-color: #12231d;
+  background-color: #0f2522;
 }
 
+html.dark .bg-\[\#f5faf8\],
 html.dark .bg-\[\#f8faf9\],
 html.dark .bg-\[\#f4f7f5\],
 html.dark .bg-\[\#f1f6f4\],
 html.dark .bg-\[\#eef4f1\],
 html.dark .bg-\[\#eef6f2\],
+html.dark .bg-\[\#eef9f4\],
 html.dark .bg-\[\#f2faf6\],
 html.dark .bg-\[\#f4fbf7\] {
-  background-color: #162b24;
+  background-color: #13302c;
 }
 
 html.dark .bg-\[\#e3f5ec\],
+html.dark .bg-\[\#e7f7f0\],
 html.dark .bg-\[\#e6efeb\] {
-  background-color: #193b2f;
+  background-color: #16443a;
 }
 
 html.dark .bg-\[\#fdf2f4\] {
@@ -82,22 +124,23 @@ html.dark .bg-\[\#fff1e6\] {
 }
 
 html.dark .bg-\[\#edf3ff\] {
-  background-color: #16233a;
+  background-color: #13253c;
 }
 
 html.dark .bg-\[\#e9f5f8\] {
-  background-color: #132a32;
+  background-color: #122d36;
 }
 
 html.dark .bg-\[\#f2f4f3\] {
-  background-color: #1d2824;
+  background-color: #1b2a27;
 }
 
+html.dark .border-\[\#dceae4\],
 html.dark .border-\[\#dce5e1\],
 html.dark .border-\[\#c5d4ce\],
 html.dark .border-\[\#e9efec\],
 html.dark .border-\[\#d3dcd8\] {
-  border-color: #254439;
+  border-color: #214740;
 }
 
 html.dark .border-\[\#f2c6cc\] {
@@ -110,14 +153,16 @@ html.dark .border-\[\#f5c7a3\] {
 }
 
 html.dark .border-\[\#a8dbc3\],
-html.dark .border-\[\#b9decb\] {
-  border-color: #27644b;
+html.dark .border-\[\#b9decb\],
+html.dark .border-\[\#bce3d1\] {
+  border-color: #236f5a;
 }
 
 html.dark .border-\[\#bfd3f5\] {
   border-color: #2c4c80;
 }
 
+html.dark .text-\[\#0f2421\],
 html.dark .text-\[\#14211d\],
 html.dark .text-\[\#1f302b\],
 html.dark .text-\[\#243630\],
@@ -130,17 +175,19 @@ html.dark .text-\[\#354842\],
 html.dark .text-\[\#1f3b32\],
 html.dark .text-\[\#455650\],
 html.dark .text-\[\#4c5b56\] {
-  color: #e4f0eb;
+  color: #e2f2ec;
 }
 
+html.dark .text-\[\#516a65\],
 html.dark .text-\[\#52635d\],
 html.dark .text-\[\#6b7f78\] {
-  color: #9db6ac;
+  color: #95b5ae;
 }
 
+html.dark .text-\[\#0f6e4c\],
 html.dark .text-\[\#006a4e\],
 html.dark .text-\[\#00523c\] {
-  color: #46c498;
+  color: #49d19f;
 }
 
 html.dark .text-\[\#c8102e\],
@@ -165,38 +212,43 @@ html.dark .text-\[\#135469\] {
 html.dark input,
 html.dark select,
 html.dark textarea {
-  background-color: #0e1e18;
-  color: #e8f2ee;
-  border-color: #2b4f42;
+  background-color: #0b1f1c;
+  color: #e6f4ef;
+  border-color: #245048;
 }
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #7c988d;
+  color: #799c94;
 }
 
-/* Keep solid green/red button text crisp white in night mode */
+/* Keep solid emerald/teal/red button text crisp white in night mode */
+html.dark a.bg-\[\#16a36e\],
+html.dark button.bg-\[\#16a36e\],
 html.dark a.bg-\[\#006a4e\],
 html.dark button.bg-\[\#006a4e\],
+html.dark a.bg-\[\#0d4d41\],
 html.dark a.bg-\[\#c8102e\],
 html.dark button.bg-\[\#c8102e\],
 html.dark span.bg-\[\#c8102e\],
-html.dark div.bg-\[\#006a4e\] {
+html.dark div.bg-\[\#006a4e\],
+html.dark div.bg-\[\#0d4d41\] {
   color: #ffffff;
 }
 
-/* Keep the white Hero CTA button crisp dark green text on white */
+/* Keep the white Hero CTA button crisp dark teal text on white */
+html.dark section a.bg-white.text-\[\#0d4d41\],
 html.dark section a.bg-white.text-\[\#00523c\] {
-  background-color: #f4f9f7;
-  color: #00523c;
+  background-color: #f4fbf8;
+  color: #0d4d41;
 }
 
 html.dark .hover\:bg-\[\#eef4f1\]:hover {
-  background-color: #1c352c;
+  background-color: #183a34;
 }
 
 html.dark .hover\:bg-\[\#e3f5ec\]:hover {
-  background-color: #1d4133;
+  background-color: #1a4b40;
 }
 
 html.dark .hover\:bg-\[\#fdf2f4\]:hover {

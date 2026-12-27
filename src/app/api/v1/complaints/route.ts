@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { apiError, apiSuccess, parsePagination } from "@/lib/api/response";
 import { ApiHttpError } from "@/lib/api/errors";
 import {
+  assertIpNotBlocked,
   enforceRateLimit,
   getAuditMeta,
   verifyCsrfOrigin,
@@ -56,7 +57,8 @@ export async function POST(request: NextRequest) {
   try {
     verifyCsrfOrigin(request);
     const meta = getAuditMeta(request);
-    const ipKey = meta.ipAddress ?? "unknown";
+    await assertIpNotBlocked(meta.ipAddress);
+    const ipKey = meta.ipHash ?? meta.ipAddress ?? "unknown";
     await enforceRateLimit(`complaint_create:${ipKey}`, 5, 900, { lockSeconds: 900 });
 
     if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
