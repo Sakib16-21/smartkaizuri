@@ -1,7 +1,7 @@
-# স্মার্ট কৈজুরী – ডিজিটাল ইউনিয়ন পরিষদ (Smart Kaijuri)
+# স্মার্ট কৈজুরী – ডিজিটাল ইউনিয়ন পরিষদ (Smart Kaizuri)
 
 > **"আপনার ইউনিয়ন, আপনার সেবা, এখন হাতের মুঠোয়।"**  
-> Digital Union Parishad Management & Citizen Service Platform for **10 No. Kaijuri Union Parishad, Shahjadpur, Sirajganj, Bangladesh**.
+> Digital Union Parishad Management & Citizen Service Platform for **10 No. Kaizuri Union Parishad, Shahzadpur, Sirajganj, Bangladesh**.
 
 Built as a **Bangla-first**, mobile-friendly civic-tech web platform with a versioned, Bearer-JWT-ready REST API (`/api/v1/*`) designed to power a future **React Native + Expo** Android app without rebuilding the backend.
 
@@ -100,4 +100,4 @@ Check `http://localhost:3000/api/v1/health` to confirm `"supabaseConfigured": tr
 ---
 
 ## Legal & Transparency Notice
-This platform does **not** connect to unauthorized government databases or claim to officially issue government certificates without required authorization. Official fees, processing times, representative contact details, and project budgets remain clearly marked as unverified until officially approved by Kaijuri Union Parishad.
+This platform does **not** connect to unauthorized government databases or claim to officially issue government certificates without required authorization. Official fees, processing times, representative contact details, and project budgets remain clearly marked as unverified until officially approved by Kaizuri Union Parishad.

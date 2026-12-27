@@ -13,14 +13,14 @@ Configure in **Vercel Project → Settings → Environment Variables**:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `NEXT_PUBLIC_APP_URL` (e.g., `https://smart-kaijuri.vercel.app`)
+- `NEXT_PUBLIC_APP_URL` (e.g., `https://smart-kaizuri.vercel.app`)
 - `NEXT_PUBLIC_DEFAULT_LOCALE=bn`
 - `SUPABASE_SERVICE_ROLE_KEY` (Server-only — Production & Preview)
 - `TRACKING_HASH_SECRET` (Random 64-char hex string from `openssl rand -hex 32`)
 - `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` (strongly recommended for multi-instance rate limiting)
 
 ## 3. Pre-Launch Official Data Checklist
-Before announcing publicly to citizens of Kaijuri Union:
+Before announcing publicly to citizens of Kaizuri Union:
 - Replace placeholder Chairman, Secretary, and 9 Ward Member names/photos with officially verified records.
 - Verify all village names and important institutions per ward.
 - Verify official service fees & processing times; set `fee_is_verified = true`, `processing_is_verified = true`, and `is_placeholder = false`.

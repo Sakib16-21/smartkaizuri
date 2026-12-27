@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Migration 0001: Extensions & Shared Trigger Utilities
--- Project: Smart Kaijuri – Digital Union Parishad
+-- Project: Smart Kaizuri – Digital Union Parishad
 -- ==============================================================================
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;

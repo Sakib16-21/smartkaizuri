@@ -1,6 +1,6 @@
-# Supabase Setup Guide — Smart Kaijuri
+# Supabase Setup Guide — Smart Kaizuri
 
-Follow these steps to connect **Smart Kaijuri – Digital Union Parishad** to a live Supabase Cloud project.
+Follow these steps to connect **Smart Kaizuri – Digital Union Parishad** to a live Supabase Cloud project.
 
 ## 1. Create the Supabase Project
 1. Sign in to [Supabase](https://supabase.com) and create a new project.
@@ -43,7 +43,7 @@ Run each file in `supabase/migrations/` in filename order:
 Then run `supabase/seed.sql` to populate:
 - 5 roles (`SUPER_ADMIN`, `CHAIRMAN`, `SECRETARY`, `MEMBER`, `CITIZEN`)
 - 24 permission codes & default mappings
-- 9 wards of Kaijuri Union Parishad
+- 9 wards of Kaizuri Union Parishad
 - 8 core citizen services (fees & times marked unverified until officially approved)
 - Verified national emergency numbers (`999`, `333`, `109`)
 - Clearly marked placeholder Chairman & Secretary slots

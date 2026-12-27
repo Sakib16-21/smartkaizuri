@@ -156,7 +156,7 @@ export const FALLBACK_NOTICES: PublicNotice[] = [
   {
     id: "sample-notice-1",
     title_bn: "স্মার্ট কৈজুরী ডিজিটাল পোর্টালে স্বাগতম (নমুনা নোটিশ)",
-    title_en: "Welcome to Smart Kaijuri (Sample Notice)",
+    title_en: "Welcome to Smart Kaizuri (Sample Notice)",
     summary_bn:
       "এটি একটি নমুনা নোটিশ। ইউনিয়ন পরিষদ কার্যালয় থেকে যাচাইকৃত সরকারি নোটিশ এখানে প্রকাশ করা হবে।",
     body_bn:

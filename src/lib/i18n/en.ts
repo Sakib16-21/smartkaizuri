@@ -7,10 +7,10 @@ import { bn } from "./bn";
  */
 export const en = {
   brand: {
-    name: "Smart Kaijuri",
+    name: "Smart Kaizuri",
     subtitle: "Digital Union Parishad",
-    fullName: "Kaijuri Union Parishad",
-    location: "Shahjadpur, Sirajganj",
+    fullName: "Kaizuri Union Parishad",
+    location: "Shahzadpur, Sirajganj",
     tagline: "Your union, your services, now at your fingertips.",
   },
   nav: {

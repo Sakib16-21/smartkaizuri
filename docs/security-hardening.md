@@ -1,6 +1,6 @@
-# Security Hardening Report — Smart Kaijuri
+# Security Hardening Report — Smart Kaizuri
 
-This document records every code-level, schema-level, and dependency-level security control implemented in **Smart Kaijuri – Digital Union Parishad**.
+This document records every code-level, schema-level, and dependency-level security control implemented in **Smart Kaizuri – Digital Union Parishad**.
 
 ## Controls Implemented in Code & Database
 1. **Direct PostgREST Leak Closed (Migration `0010`):**

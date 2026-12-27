@@ -8,7 +8,7 @@ export async function GET() {
 
   return apiSuccess({
     status: "ok",
-    service: "Smart Kaijuri Digital Union Parishad API",
+    service: "Smart Kaizuri Digital Union Parishad API",
     version: "v1",
     defaultLocale: "bn",
     supabaseConfigured,

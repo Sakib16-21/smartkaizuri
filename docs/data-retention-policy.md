@@ -1,7 +1,7 @@
 # Data Protection, Retention & Deletion Policy
 
 ## 1. Scope & Legal Boundaries
-- Designed for **Kaijuri Union Parishad, Shahjadpur, Sirajganj, Bangladesh**.
+- Designed for **Kaizuri Union Parishad, Shahzadpur, Sirajganj, Bangladesh**.
 - No unauthorized integration with government identity databases (BDRIS/NID/Porichoy).
 - No claim of issuing official government certificates online without formal authorization.
 

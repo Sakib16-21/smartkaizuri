@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Migration 0001: Extensions & Shared Trigger Utilities
--- Project: Smart Kaijuri – Digital Union Parishad
+-- Project: Smart Kaizuri – Digital Union Parishad
 -- ==============================================================================
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -1557,7 +1557,7 @@ CREATE POLICY "blocked_ips_super_admin_only" ON public.blocked_ips
   USING (public.is_super_admin())
   WITH CHECK (public.is_super_admin());
 -- ==============================================================================
--- Seed Data for Smart Kaijuri – Digital Union Parishad
+-- Seed Data for Smart Kaizuri – Digital Union Parishad
 -- IMPORTANT: All sample fees, processing times, names, contacts, and ward
 -- details are clearly flagged as PLACEHOLDER data until officially verified.
 -- ==============================================================================
@@ -1642,7 +1642,7 @@ SELECT r.id, p.id FROM public.roles r JOIN public.permissions p
 WHERE r.code = 'MEMBER'
 ON CONFLICT DO NOTHING;
 
--- 4. Nine Wards of Kaijuri Union Parishad
+-- 4. Nine Wards of Kaizuri Union Parishad
 INSERT INTO public.wards (ward_number, name_bn, name_en, boundary_note_bn) VALUES
   (1, 'ওয়ার্ড নং ১', 'Ward 1', 'যাচাইকৃত সীমানার তথ্য শীঘ্রই যুক্ত করা হবে।'),
   (2, 'ওয়ার্ড নং ২', 'Ward 2', 'যাচাইকৃত সীমানার তথ্য শীঘ্রই যুক্ত করা হবে।'),
@@ -1818,7 +1818,7 @@ ON CONFLICT (slug) DO NOTHING;
 
 -- 6. Public System Settings
 INSERT INTO public.system_settings (key, value, category, is_public, description_bn) VALUES
-  ('union_identity', '{"name_bn":"কৈজুরী ইউনিয়ন পরিষদ","name_en":"Kaijuri Union Parishad","upazila_bn":"শাহজাদপুর","district_bn":"সিরাজগঞ্জ","tagline_bn":"আপনার ইউনিয়ন, আপনার সেবা, এখন হাতের মুঠোয়।"}'::jsonb, 'identity', true, 'ইউনিয়ন পরিষদের মূল পরিচয়'),
+  ('union_identity', '{"name_bn":"কৈজুরী ইউনিয়ন পরিষদ","name_en":"Kaizuri Union Parishad","upazila_bn":"শাহজাদপুর","district_bn":"সিরাজগঞ্জ","tagline_bn":"আপনার ইউনিয়ন, আপনার সেবা, এখন হাতের মুঠোয়।"}'::jsonb, 'identity', true, 'ইউনিয়ন পরিষদের মূল পরিচয়'),
   ('notice_policy', '{"secretary_can_publish":true}'::jsonb, 'workflow', false, 'সচিব সরাসরি নোটিশ প্রকাশ করতে পারবেন কিনা')
 ON CONFLICT (key) DO NOTHING;
 

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Smart Kaijuri Palette (inspired by Smart Union deep pine-teal + emerald + mint) */
+  /* Smart Kaizuri Palette (inspired by Smart Union deep pine-teal + emerald + mint) */
   --color-primary: #16a36e;
   --color-primary-deep: #0d4d41;
   --color-primary-dark: #0f2d2c;

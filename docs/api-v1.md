@@ -1,4 +1,4 @@
-# Smart Kaijuri REST API Reference (`/api/v1`)
+# Smart Kaizuri REST API Reference (`/api/v1`)
 
 Designed to power both the Next.js web application and a future **React Native + Expo Android app** without changing backend logic.
 

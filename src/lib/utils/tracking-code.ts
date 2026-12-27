@@ -25,7 +25,7 @@ function getTrackingSecret(): string {
   if (process.env.NODE_ENV === "production") {
     throw new Error("TRACKING_HASH_SECRET must be set in production.");
   }
-  return "dev-only-kaijuri-tracking-secret-change-in-prod";
+  return "dev-only-kaizuri-tracking-secret-change-in-prod";
 }
 
 export function hashVerificationSecret(

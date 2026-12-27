@@ -1,5 +1,5 @@
 /**
- * Default everyday Bangla dictionary — primary language for Smart Kaijuri.
+ * Default everyday Bangla dictionary — primary language for Smart Kaizuri.
  * Written in simple, clear, villager-friendly Bangla.
  */
 export const bn = {

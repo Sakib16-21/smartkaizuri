@@ -9,7 +9,7 @@
 ## 2. Future Android App (React Native + Expo)
 1. Install `@supabase/supabase-js` and `expo-secure-store` (for persisting refresh tokens securely on device).
 2. Sign in directly with Supabase Auth (`signInWithPassword` or future BD SMS OTP via Auth Hook).
-3. Attach the returned access token on every request to Smart Kaijuri `/api/v1/*`:
+3. Attach the returned access token on every request to Smart Kaizuri `/api/v1/*`:
    ```http
    Authorization: Bearer <supabase_access_token>
    Content-Type: application/json
