@@ -15,6 +15,7 @@ export const bn = {
     notices: "নোটিশ বোর্ড",
     availability: "উপস্থিতি",
     services: "নাগরিক সেবা",
+    holdingTax: "হোল্ডিং ট্যাক্স",
     complaints: "অভিযোগ জানান",
     track: "আবেদনের অবস্থা দেখুন",
     wards: "ওয়ার্ড তথ্য",

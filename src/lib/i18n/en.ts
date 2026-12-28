@@ -18,6 +18,7 @@ export const en = {
     notices: "Notice Board",
     availability: "Chairman Availability",
     services: "Citizen Services",
+    holdingTax: "Holding Tax",
     complaints: "Submit Complaint",
     track: "Track Application",
     wards: "Ward Information",

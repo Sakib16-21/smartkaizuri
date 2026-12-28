@@ -1,6 +1,7 @@
 import {
   Home,
   FileText,
+  ReceiptText,
   Bell,
   Clock,
   MapPin,
@@ -24,6 +25,7 @@ export function getPublicNavItems(locale: Locale = "bn"): PublicNavItem[] {
   return [
     { href: "/", label: dict.nav.home, icon: Home },
     { href: "/services", label: dict.nav.services, icon: FileText },
+    { href: "/holding-tax", label: dict.nav.holdingTax, icon: ReceiptText },
     { href: "/notices", label: dict.nav.notices, icon: Bell },
     { href: "/availability", label: dict.nav.availability, icon: Clock },
     { href: "/wards", label: dict.nav.wards, icon: MapPin },

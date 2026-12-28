@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import Link from "next/link";
 import { HeroSlideshow } from "@/components/home/hero-slideshow";
+import { HoldingTaxSection } from "@/components/home/holding-tax-section";
 import { SuggestionSection } from "@/components/home/suggestion-section";
 import {
   FileText,
@@ -160,6 +161,9 @@ export default async function HomePage() {
 
       {/* 1b. Standalone Banner Slideshow (exact 16:7 ratio, zero text overlay) */}
       <HeroSlideshow slides={heroSlides} />
+
+      {/* 1c. Online Holding Tax Lookup, Payment & Receipt Section */}
+      <HoldingTaxSection />
 
       <div className="space-y-10">
         {anyFallback && <PlaceholderBanner />}

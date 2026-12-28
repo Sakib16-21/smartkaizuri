@@ -15,6 +15,7 @@ import {
   Settings,
   ShieldCheck,
   Lightbulb,
+  ReceiptText,
 } from "lucide-react";
 import { getOptionalServerUser } from "@/lib/auth/session";
 import { isStaffRole, PERMISSIONS } from "@/lib/auth/permissions";
@@ -91,6 +92,12 @@ export default async function AdminLayout({
       label: "জরুরি যোগাযোগ",
       icon: PhoneCall,
       show: can(PERMISSIONS.CONTACTS_MANAGE),
+    },
+    {
+      href: "/admin/holding-tax",
+      label: "হোল্ডিং ট্যাক্স",
+      icon: ReceiptText,
+      show: ["SUPER_ADMIN", "CHAIRMAN", "SECRETARY"].includes(user.role),
     },
     {
       href: "/admin/suggestions",
