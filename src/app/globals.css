@@ -16,8 +16,8 @@
   --color-text: #0f2421;
   --color-muted: #516a65;
 
-  /* Hind Siliguri for Bengali + Inter for English/Latin digits */
-  --font-sans: var(--font-hind-siliguri), var(--font-inter), system-ui, -apple-system, sans-serif;
+  /* Noto Serif Bengali for Bengali + Noto Serif for English/Latin digits */
+  --font-sans: var(--font-noto-serif-bengali), var(--font-noto-serif), Georgia, serif;
 }
 
 :root {
@@ -32,7 +32,7 @@ html {
 body {
   background-color: #f5faf8;
   color: #0f2421;
-  font-family: var(--font-hind-siliguri), var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-noto-serif-bengali), var(--font-noto-serif), Georgia, serif;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }

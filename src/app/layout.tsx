@@ -1,22 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
-import { Hind_Siliguri, Inter } from "next/font/google";
+import { Noto_Serif_Bengali, Noto_Serif } from "next/font/google";
 import "./globals.css";
 import { bn } from "@/lib/i18n/bn";
 
 export const dynamic = "force-dynamic";
 
-const hindSiliguri = Hind_Siliguri({
+const notoSerifBengali = Noto_Serif_Bengali({
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-hind-siliguri",
+  variable: "--font-noto-serif-bengali",
   display: "swap",
 });
 
-const inter = Inter({
+const notoSerif = Noto_Serif({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
+  variable: "--font-noto-serif",
   display: "swap",
 });
 
@@ -48,7 +48,7 @@ export default async function RootLayout({
     <html
       lang="bn"
       translate="no"
-      className={`${hindSiliguri.variable} ${inter.variable} notranslate${isDark ? " dark" : ""}`}
+      className={`${notoSerifBengali.variable} ${notoSerif.variable} notranslate${isDark ? " dark" : ""}`}
     >
       <body className="min-h-screen bg-[#f5faf8] text-[#0f2421] antialiased">
         {children}

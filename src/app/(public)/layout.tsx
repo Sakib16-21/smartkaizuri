@@ -18,9 +18,11 @@ export default async function PublicLayout({
   return (
     <div className="flex min-h-screen flex-col bg-[#f8faf9]">
       <PublicHeader locale={locale} notices={noticesRes.items} />
-      <div className="mx-auto flex w-full max-w-[1560px] flex-1 items-start gap-4 px-3 py-4 sm:px-4 lg:gap-5 lg:px-5 lg:py-6">
+      <div className="flex w-full flex-1 items-start">
         <PublicSidebarNav locale={locale} />
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1 px-3 py-4 sm:px-5 lg:px-6 lg:py-6">
+          {children}
+        </main>
         <PublicNoticeBoard
           notices={noticesRes.items}
           isFallback={noticesRes.isFallback}

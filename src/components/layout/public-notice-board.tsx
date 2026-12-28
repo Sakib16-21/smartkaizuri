@@ -16,7 +16,7 @@ export function PublicNoticeBoard({
   return (
     <aside
       aria-label="নোটিশ বোর্ড"
-      className="sticky top-[88px] hidden max-h-[calc(100vh-6.5rem)] w-64 shrink-0 flex-col lg:flex xl:w-72 2xl:w-80"
+      className="sticky top-[88px] mr-4 mt-6 mb-6 hidden max-h-[calc(100vh-6.5rem)] w-64 shrink-0 flex-col lg:flex xl:mr-5 xl:w-72 2xl:w-80"
     >
       <div className="flex max-h-[calc(100vh-6.5rem)] flex-col overflow-hidden rounded-2xl border border-[#dceae4] bg-white shadow-xs">
         {/* Notice Board Header */}

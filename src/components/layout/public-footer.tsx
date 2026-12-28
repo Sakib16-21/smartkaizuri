@@ -4,8 +4,8 @@ import { bn } from "@/lib/i18n/bn";
 
 export function PublicFooter() {
   return (
-    <footer className="mt-8 border-t border-[#1d403a] bg-[#0b2421] text-[#e7f7f0]">
-      <div className="mx-auto max-w-[1560px] px-4 py-10">
+    <footer className="border-t border-[#1d403a] bg-[#0b2421] text-[#e7f7f0]">
+      <div className="mx-auto w-full px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-3">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
