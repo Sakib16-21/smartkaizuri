@@ -88,24 +88,24 @@ export default async function HomePage() {
   const anyFallback = noticesRes.isFallback || availRes.isFallback;
 
   return (
-    <div>
+    <div className="space-y-8 pb-6">
       {/* 1. Hero Section — Smart Union Deep Pine-Teal & Emerald Palette with Subtle Red Accent */}
-      <section className="relative overflow-hidden border-b border-[#dceae4] bg-gradient-to-br from-[#0f2d2c] via-[#0d4d41] to-[#0a3a33] text-white">
+      <section className="relative overflow-hidden rounded-2xl border border-[#dceae4] bg-gradient-to-br from-[#0f2d2c] via-[#0d4d41] to-[#0a3a33] text-white shadow-xs">
         {/* Subtle Bangladesh rising-sun red motif on the right (pure CSS, zero extra load) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-[#16a36e]/20 blur-3xl sm:h-[520px] sm:w-[520px]"
+          className="pointer-events-none absolute -right-24 top-1/2 h-[380px] w-[380px] -translate-y-1/2 rounded-full bg-[#16a36e]/20 blur-3xl sm:h-[460px] sm:w-[460px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-6 top-1/2 hidden h-56 w-56 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#da291c]/80 shadow-2xl md:flex lg:right-20 lg:h-64 lg:w-64"
+          className="pointer-events-none absolute right-6 top-1/2 hidden h-52 w-52 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#da291c]/80 shadow-2xl 2xl:flex"
         >
-          <div className="h-44 w-44 rounded-full border border-white/15 lg:h-52 lg:w-52" />
+          <div className="h-40 w-40 rounded-full border border-white/15" />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:py-16">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-sm font-medium text-[#e7f7f0]">
+        <div className="relative z-10 px-5 py-8 sm:px-8 sm:py-12">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-medium text-[#e7f7f0] sm:text-sm">
               <span
                 aria-hidden="true"
                 className="h-2.5 w-2.5 rounded-full bg-[#f42a41] ring-2 ring-white/40"
@@ -114,10 +114,10 @@ export default async function HomePage() {
                 {dict.brand.fullName}, {dict.brand.location}
               </span>
             </span>
-            <h1 className="mt-4 text-3xl font-bold leading-snug sm:text-5xl">
+            <h1 className="mt-4 text-2xl font-bold leading-snug sm:text-4xl">
               {dict.brand.name} – {dict.brand.subtitle}
             </h1>
-            <p className="mt-3 text-lg text-[#e7f7f0] sm:text-xl">
+            <p className="mt-2.5 text-base text-[#e7f7f0] sm:text-lg">
               {dict.brand.tagline}
             </p>
             <p className="mt-2 text-sm text-[#c4e0d8]">
@@ -125,24 +125,24 @@ export default async function HomePage() {
             </p>
 
             {/* 3 Primary Villager Actions */}
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <Link
                 href="/services"
-                className="flex min-h-14 items-center justify-center gap-2.5 rounded-xl bg-white px-5 py-3.5 text-base font-bold text-[#0d4d41] shadow-sm transition-transform hover:-translate-y-0.5"
+                className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#0d4d41] shadow-sm transition-transform hover:-translate-y-0.5 sm:text-base"
               >
                 <FileText className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>নাগরিক সেবা দেখুন</span>
               </Link>
               <Link
                 href="/complaints"
-                className="flex min-h-14 items-center justify-center gap-2.5 rounded-xl bg-[#16a36e] px-5 py-3.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#10865a]"
+                className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#16a36e] px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#10865a] sm:text-base"
               >
                 <MessageSquareWarning className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>অভিযোগ জানান</span>
               </Link>
               <Link
                 href="/complaints/track"
-                className="flex min-h-14 items-center justify-center gap-2.5 rounded-xl border border-white/40 bg-white/10 px-5 py-3.5 text-base font-bold text-white transition-colors hover:bg-white/20"
+                className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-white/20 sm:text-base"
               >
                 <SearchCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>অবস্থা দেখুন</span>
@@ -161,7 +161,7 @@ export default async function HomePage() {
       {/* 1b. Standalone Banner Slideshow (exact 16:7 ratio, zero text overlay) */}
       <HeroSlideshow slides={heroSlides} />
 
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-10">
+      <div className="space-y-10">
         {anyFallback && <PlaceholderBanner />}
 
         {/* 2. Today's Office Status & Chairman Quick Card */}
@@ -221,8 +221,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 3. Important Notices */}
-        <section aria-labelledby="notices-heading">
+        {/* 3. Important Notices (shown inline on mobile/tablet; desktop uses right Notice Board sidebar) */}
+        <section aria-labelledby="notices-heading" className="lg:hidden">
           <div className="mb-4 flex items-center justify-between gap-2">
             <h2
               id="notices-heading"
@@ -300,7 +300,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
             {servicesRes.items.slice(0, 8).map((svc) => {
               const Icon = getServiceIcon(svc.slug);
               return (
@@ -332,7 +332,7 @@ export default async function HomePage() {
         </section>
 
         {/* 5. Chairman Info & 9 Wards Grid */}
-        <section className="grid gap-6 lg:grid-cols-3">
+        <section className="grid gap-6 xl:grid-cols-3">
           <div className="rounded-xl border border-[#dce5e1] bg-white p-6">
             <h2 className="text-xl font-bold text-[#14211d]">চেয়ারম্যানের তথ্য</h2>
             <div className="mt-4 flex flex-col items-center text-center">
@@ -365,7 +365,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#dce5e1] bg-white p-6 lg:col-span-2">
+          <div className="rounded-xl border border-[#dce5e1] bg-white p-6 xl:col-span-2">
             <div className="mb-4 flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-xl font-bold text-[#14211d]">
                 <MapPin className="h-5 w-5 text-[#006a4e]" aria-hidden="true" />
@@ -413,7 +413,7 @@ export default async function HomePage() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
             {projectsRes.items.slice(0, 3).map((project) => (
               <Link
                 key={project.id}
@@ -471,7 +471,7 @@ export default async function HomePage() {
               সব নম্বর →
             </Link>
           </div>
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
             {contactsRes.items.slice(0, 3).map((contact) => (
               <a
                 key={contact.id}

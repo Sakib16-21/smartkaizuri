@@ -68,8 +68,8 @@ export function SuggestionSection() {
       aria-labelledby="suggestions-heading"
       className="rounded-2xl border border-[#bce3d1] bg-[#eef9f4] p-6 shadow-xs sm:p-8"
     >
-      <div className="grid gap-8 lg:grid-cols-5">
-        <div className="space-y-3 lg:col-span-2">
+      <div className="grid gap-8 2xl:grid-cols-5">
+        <div className="space-y-3 2xl:col-span-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#0f6e4c] ring-1 ring-[#cce8db]">
             <Lightbulb className="h-4 w-4 text-[#16a36e]" aria-hidden="true" />
             <span>আপনার মতামত গুরুত্বপূর্ণ</span>
@@ -88,7 +88,7 @@ export function SuggestionSection() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#dceae4] bg-white p-5 shadow-xs sm:p-6 lg:col-span-3">
+        <div className="rounded-2xl border border-[#dceae4] bg-white p-5 shadow-xs sm:p-6 2xl:col-span-3">
           {submitted ? (
             <div className="space-y-3 py-6 text-center">
               <CheckCircle2 className="mx-auto h-12 w-12 text-[#16a36e]" />

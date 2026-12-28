@@ -41,7 +41,6 @@ export function HeroSlideshow({
   return (
     <section
       aria-label="ইউনিয়ন পরিষদ ব্যানার স্লাইডশো"
-      className="mx-auto max-w-7xl px-4 pt-8"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
