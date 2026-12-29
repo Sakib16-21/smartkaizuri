@@ -118,10 +118,15 @@ export default async function HomePage() {
             <h1 className="mt-4 text-2xl font-bold leading-snug sm:text-4xl">
               {dict.brand.name} – {dict.brand.subtitle}
             </h1>
-            <p className="mt-2.5 text-base text-[#e7f7f0] sm:text-lg">
-              {dict.brand.tagline}
-            </p>
-            <p className="mt-2 text-sm text-[#c4e0d8]">
+            <div className="mt-4 border-l-4 border-[#49d19f] pl-4">
+              <p className="text-sm font-bold tracking-wide text-[#a8f0ce] sm:text-base">
+                মোঃ আঃ খালেকের প্রতিশ্রুতি
+              </p>
+              <p className="mt-1 text-xl font-bold leading-snug text-white sm:text-3xl">
+                ঘরে ঘরে বসেই হবে কাজ। পরিষদ হবে হাতের মুঠোয়।
+              </p>
+            </div>
+            <p className="mt-3 text-sm text-[#c4e0d8]">
               নোটিশ, নাগরিক সেবার কাগজপত্র, চেয়ারম্যানের উপস্থিতি ও অভিযোগের অবস্থা জানতে লগইন করার প্রয়োজন নেই।
             </p>
 

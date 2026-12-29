@@ -264,6 +264,17 @@ html.dark .bg-\[\#dcf5e8\] {
   background-color: #16443a;
 }
 
+html.dark .leader-card-bg {
+  background-image: linear-gradient(180deg, #16443a 0%, #0f2d28 100%);
+}
+
+/* Always render official printable A4 birth registration sheet as crisp white paper */
+#birth-registration-print-area .brn-sheet,
+html.dark #birth-registration-print-area .brn-sheet {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
 /* Clean receipt printing: hide chrome & sidebars */
 @media print {
   header,
@@ -282,5 +293,38 @@ html.dark .bg-\[\#dcf5e8\] {
     box-shadow: none !important;
     margin: 0 !important;
     width: 100% !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  html.dark,
+  html.dark body,
+  main {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #birth-registration-print-area {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  #birth-registration-print-area .brn-sheet {
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 2mm !important;
+  }
+
+  #birth-registration-print-area .brn-page-break {
+    break-before: page !important;
+    page-break-before: always !important;
+    margin-top: 0 !important;
   }
 }

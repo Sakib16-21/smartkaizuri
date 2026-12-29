@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Bell, ArrowRight, Paperclip } from "lucide-react";
 import { NOTICE_CATEGORY_LABELS } from "@/lib/constants/labels";
@@ -16,9 +17,9 @@ export function PublicNoticeBoard({
   return (
     <aside
       aria-label="নোটিশ বোর্ড"
-      className="sticky top-[88px] mr-4 mt-6 mb-6 hidden max-h-[calc(100vh-6.5rem)] w-64 shrink-0 flex-col lg:flex xl:mr-5 xl:w-72 2xl:w-80"
+      className="sticky top-[88px] mr-4 mt-6 mb-6 hidden max-h-[calc(100vh-6.25rem)] w-64 shrink-0 flex-col gap-4 overflow-y-auto lg:flex xl:mr-5 xl:w-72 2xl:w-80"
     >
-      <div className="flex max-h-[calc(100vh-6.5rem)] flex-col overflow-hidden rounded-2xl border border-[#dceae4] bg-white shadow-xs">
+      <div className="flex flex-col overflow-hidden rounded-2xl border border-[#dceae4] bg-white shadow-xs">
         {/* Notice Board Header */}
         <div className="flex items-center justify-between gap-2 border-b border-[#dceae4] bg-[#fdf2f4] px-4 py-3">
           <div className="flex items-center gap-2">
@@ -38,7 +39,7 @@ export function PublicNoticeBoard({
         </div>
 
         {/* Scrollable Notice List */}
-        <div className="flex-1 divide-y divide-[#dceae4] overflow-y-auto p-2">
+        <div className="max-h-[280px] flex-1 divide-y divide-[#dceae4] overflow-y-auto p-2">
           {notices.length === 0 ? (
             <div className="p-5 text-center text-sm text-[#516a65]">
               এই মুহূর্তে কোনো নোটিশ প্রকাশ করা হয়নি।
@@ -104,6 +105,27 @@ export function PublicNoticeBoard({
           </Link>
         </div>
       </div>
+
+      {/* Commitment Portrait Card */}
+      <figure className="shrink-0 overflow-hidden rounded-2xl border border-[#bce3d1] bg-white shadow-xs">
+        <div className="leader-card-bg bg-gradient-to-b from-[#e7f7f0] to-[#d2f0e2] pt-2">
+          <Image
+            src="/images/leader-khalek.png"
+            alt="মোঃ আঃ খালেক"
+            width={800}
+            height={800}
+            className="mx-auto block w-full object-contain"
+          />
+        </div>
+        <figcaption className="border-t border-[#bce3d1] bg-[#0d4d41] px-4 py-3 text-center text-white">
+          <p className="text-xs font-semibold text-[#c9f0dd]">
+            মোঃ আঃ খালেকের প্রতিশ্রুতি
+          </p>
+          <p className="mt-1 text-sm font-bold leading-snug">
+            ঘরে ঘরে বসেই হবে কাজ। পরিষদ হবে হাতের মুঠোয়।
+          </p>
+        </figcaption>
+      </figure>
     </aside>
   );
 }

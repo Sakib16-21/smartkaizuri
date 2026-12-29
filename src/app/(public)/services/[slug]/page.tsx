@@ -46,6 +46,15 @@ export default async function ServiceDetailPage({
           <p className="mt-3 text-base leading-relaxed text-[#31443d]">
             {service.description_bn}
           </p>
+          {slug.includes("birth") && (
+            <Link
+              href="/birth-registration"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#16a36e] px-5 text-sm font-bold text-white transition-colors hover:bg-[#10865a]"
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>জন্ম নিবন্ধন আবেদনপত্র (জমনি ফরম - ১) পূরণ ও প্রিন্ট করুন →</span>
+            </Link>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
