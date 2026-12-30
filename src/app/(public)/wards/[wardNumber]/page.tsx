@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, UserCheck, MapPin, Building, Hammer } from "lucide-react";
+import { ArrowLeft, UserCheck, MapPin, Building, Hammer, CreditCard } from "lucide-react";
 import { getPublicWardDetail } from "@/server/services/public-data.service";
 import {
   INSTITUTION_TYPE_LABELS,
@@ -45,6 +45,13 @@ export default async function WardDetailPage({
             {detail.ward.boundary_note_bn}
           </p>
         )}
+        <Link
+          href={`/social-cards?ward=${num}#beneficiary-list`}
+          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#a8dbc3] bg-[#e7f7f0] px-4 text-sm font-semibold text-[#0f6e4c] transition-colors hover:bg-[#dcf5e8]"
+        >
+          <CreditCard className="h-4 w-4" aria-hidden="true" />
+          <span>ওয়ার্ড {toBanglaDigits(num)}-এর সরকারি কার্ড ও ভাতাভোগীদের তালিকা দেখুন →</span>
+        </Link>
       </div>
 
       {detail.isFallback && <PlaceholderBanner />}

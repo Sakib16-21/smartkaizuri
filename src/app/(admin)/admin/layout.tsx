@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Lightbulb,
   ReceiptText,
+  CreditCard,
 } from "lucide-react";
 import { getOptionalServerUser } from "@/lib/auth/session";
 import { isStaffRole, PERMISSIONS } from "@/lib/auth/permissions";
@@ -97,6 +98,12 @@ export default async function AdminLayout({
       href: "/admin/holding-tax",
       label: "হোল্ডিং ট্যাক্স",
       icon: ReceiptText,
+      show: ["SUPER_ADMIN", "CHAIRMAN", "SECRETARY"].includes(user.role),
+    },
+    {
+      href: "/admin/social-cards",
+      label: "সরকারি কার্ড ও ভাতা",
+      icon: CreditCard,
       show: ["SUPER_ADMIN", "CHAIRMAN", "SECRETARY"].includes(user.role),
     },
     {

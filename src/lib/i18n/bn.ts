@@ -15,6 +15,7 @@ export const bn = {
     notices: "নোটিশ বোর্ড",
     availability: "উপস্থিতি",
     services: "নাগরিক সেবা",
+    socialCards: "সরকারি কার্ড ও ভাতা",
     holdingTax: "হোল্ডিং ট্যাক্স",
     complaints: "অভিযোগ জানান",
     track: "আবেদনের অবস্থা দেখুন",

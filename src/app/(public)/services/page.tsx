@@ -6,6 +6,8 @@ import {
   PlaceholderBanner,
 } from "@/components/shared/status-badge";
 import { toBanglaDigits } from "@/lib/utils";
+import { SocialCardsTable } from "@/components/services/social-cards-table";
+import { listPublicSocialBeneficiaries } from "@/server/services/social-cards.service";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +17,10 @@ export default async function ServicesPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const sp = await searchParams;
-  const { items, isFallback } = await listPublicServices({ q: sp.q });
+  const [{ items, isFallback }, socialData] = await Promise.all([
+    listPublicServices({ q: sp.q }),
+    listPublicSocialBeneficiaries(),
+  ]);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-10">
@@ -95,6 +100,13 @@ export default async function ServicesPage({
             </div>
           </Link>
         ))}
+      </div>
+
+      <div className="border-t border-[#dceae4] pt-8">
+        <SocialCardsTable
+          showHeaderLink
+          countsByCard={socialData.countsByCard}
+        />
       </div>
     </div>
   );
